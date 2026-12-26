@@ -5,7 +5,7 @@
 <title>Wobble writer</title>
 <meta name="claude:search" content="A minimalist writing app and word processor, similar to Google Docs. Write and format documents with any Google Font, headings, colours, lists, checklists, tables and links, search and replace, and keep several documents with autosave. A quiet page under liquid glass toolbars, with bouncy buttons, still typing, and a choice of drawn backgrounds or your own picture.">
 <meta name="description" content="A quiet writing app with liquid glass toolbars, every Google font and calm backgrounds. Free, in your browser.">
-<meta name="wobble-version" content="8">
+<meta name="wobble-version" content="9">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23f0367a'/%3E%3Cpath d='M7 11l4.500 11L16 13l4.500 9L25 11' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
@@ -41,9 +41,9 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 #own-c{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(var(--haze,12px)) saturate(1.6);backdrop-filter:blur(var(--haze,12px)) saturate(1.6);border-radius:30px;
 box-shadow:inset 0 1.5px 1px var(--rim),inset 1.5px 0 1px -.5px var(--rim),inset 0 -1.5px 2px -.5px var(--rim),inset 0 -9px 16px -9px var(--rim),0 10px 26px -8px rgba(0,0,0,.2)}
-#scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 96px}
-#paper{position:relative;max-width:780px;margin:auto;min-height:85vh;background:var(--paper);border-radius:24px;padding:clamp(30px,8vw,84px) clamp(22px,9vw,92px);box-shadow:inset 0 2px 1px var(--rim),0 22px 60px -18px rgba(0,0,0,.18);cursor:text}
-#ed{outline:0;caret-color:var(--pink);min-height:60vh}
+#scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 16px}
+#paper{position:relative;min-height:calc(100vh - var(--top,90px) - 17px);background:var(--paper);border-radius:24px;padding:clamp(30px,5vw,72px) clamp(22px,7vw,130px) 110px;box-shadow:inset 0 2px 1px var(--rim),0 22px 60px -18px rgba(0,0,0,.18);cursor:text}
+#ed{outline:0;caret-color:var(--pink);min-height:30vh}
 .liquid #ed ::selection,.liquid #ed::selection{background:transparent}
 #gel,#gel svg,#gel i{position:absolute;pointer-events:none}#gel{left:0;top:0;z-index:1}#gel svg{overflow:visible}
 .page [style*="background-color"]{padding:.1em 4px .14em;margin:0 -4px;border-radius:.62em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
@@ -69,8 +69,8 @@ box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1
 .page td,.page th{border:.75px solid var(--line);padding:9px 12px;vertical-align:top;text-align:start}
 #ed.empty::before{content:"Start typing…";position:absolute;color:var(--soft);pointer-events:none}
 #top{position:absolute;left:0;right:0;top:0;padding:12px 16px 0;display:grid;gap:9px;pointer-events:none;z-index:3}
-#top>*{pointer-events:auto;width:100%;max-width:1160px;margin:auto}
-#bar{max-width:1060px;display:flex;align-items:center;gap:2px;padding:5px 7px}
+#top>*{pointer-events:auto;width:100%;margin:auto}
+#bar{display:flex;align-items:center;gap:2px;padding:5px 7px}
 #title{flex:1 1 0;display:grid;padding-left:4px}
 #name{border:0;background:none;font-weight:500;font-size:16px;line-height:24px;height:25px;width:100%;padding:0 6px;border-radius:8px;text-overflow:ellipsis}
 #state{font-size:13px;line-height:17px;font-weight:400;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
@@ -142,7 +142,7 @@ box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1
 #toast button{color:var(--pink);font-weight:700}
 ::highlight(find){background:#ffe04a;color:#06282e}::highlight(now){background:#e6005c;color:#fff}
 @media(max-width:820px){#bar{flex-wrap:wrap}#end{flex:none}#tools{order:9;flex:1 0 100%;gap:clamp(0px,1vw,8px)}}
-@media(max-width:640px){#top{padding:8px 8px 0}#tools button{min-width:38px;padding:0 6px}#scroll{padding-inline:8px}}
+@media(max-width:640px){#wide{display:none}#top{padding:8px 8px 0}#tools button{min-width:38px;padding:0 6px}#scroll{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -150,7 +150,7 @@ box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1
 <div id="sea" aria-hidden="true"></div>
 <main id="scroll"><div id="paper"><div id="ed" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" spellcheck="true"></div><div id="gel" aria-hidden="true"></div></div></main>
 <div id="top">
-<div id="bar" class="glass lens"><button id="menu" aria-label="Your documents" title="Your documents"></button><div id="title"><input id="name" aria-label="Document name" maxlength="120" autocomplete="off"><span id="state" role="status">Saved</span></div><div id="tools" role="toolbar" aria-label="Formatting"></div><div id="end"><button id="update" class="wide" title="A new version is ready" hidden>Update</button><button id="look" aria-label="Background" title="Background"></button><button id="export" class="wide">Export</button></div></div>
+<div id="bar" class="glass lens"><button id="menu" aria-label="Your documents" title="Your documents"></button><div id="title"><input id="name" aria-label="Document name" maxlength="120" autocomplete="off"><span id="state" role="status">Saved</span></div><div id="tools" role="toolbar" aria-label="Formatting"></div><div id="end"><button id="update" class="wide" title="A new version is ready" hidden>Update</button><button id="wide" hidden></button><button id="look" aria-label="Background" title="Background"></button><button id="export" class="wide">Export</button></div></div>
 <form id="find" class="glass" hidden><input id="q" class="field" placeholder="Find" aria-label="Find" autocomplete="off"><span id="hits" role="status"></span><button type="button" id="prev" aria-label="Previous match"></button><button type="submit" id="next" aria-label="Next match"></button><input id="r" class="field" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" id="rep">Replace</button><button type="button" id="all">All</button><button type="button" id="shut" aria-label="Close find"></button></form>
 </div>
 <button id="count" class="glass lens" title="Word count and goal"><canvas id="cup" aria-hidden="true"></canvas><span id="num"></span></button>
@@ -169,7 +169,7 @@ box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1
 {
 const $=i=>document.getElementById(i),ed=$('ed'),paper=$('paper'),scroll=$('scroll'),pop=$('pop');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P={clock:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',pin:'M8 4h8l-1.500 6 3.500 4H6l3.500-4zM12 14v6',folder:'M3 6h6l2 2.500h10V19H3z',eye:'M2.500 12C6 6 18 6 21.500 12 18 18 6 18 2.500 12zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5',pic:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',dots:'M5 12h.01M12 12h.01M19 12h.01',menu:'M4 6h16M4 12h16M4 18h10',x:'M6 6l12 12M18 6L6 18',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3',redo:'M16 5l4 4-4 4M20 9H10a5 5 0 000 10h3',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',left:'M4 6h16M4 12h9M4 18h13',center:'M4 6h16M8 12h8M6 18h12',right:'M4 6h16M11 12h9M7 18h13',ul:'M10 6h10M10 12h10M10 18h10M4.5 6h.01M4.5 12h.01M4.5 18h.01',ol:'M11 6h9M11 12h9M11 18h9M4 5l1.5-1v5M4 14.500c2-1.500 3 .5 0 4h3',check:'M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7',quote:'M5 17c3-1 4-3 4-6V7H4v5h5M15 17c3-1 4-3 4-6V7h-5v5h5',table:'M4 5h16v14H4zM4 11h16M12 5v14',rule:'M4 12h16',clear:'M5 5h12M11 5l-2 9M5 20h7M15 15l5 5M20 15l-5 5',find:'M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',copy:'M9 9h11v11H9zM15 9V4H4v11h5',fun:'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11M9.500 14.500a2.500 2.500 0 002.500 2.500',minus:'M6 12h12',plus:'M6 12h12M12 6v12'};
+const P={grow:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',shrink:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',pin:'M8 4h8l-1.500 6 3.500 4H6l3.500-4zM12 14v6',folder:'M3 6h6l2 2.500h10V19H3z',eye:'M2.500 12C6 6 18 6 21.500 12 18 18 6 18 2.500 12zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5',pic:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',dots:'M5 12h.01M12 12h.01M19 12h.01',menu:'M4 6h16M4 12h16M4 18h10',x:'M6 6l12 12M18 6L6 18',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3',redo:'M16 5l4 4-4 4M20 9H10a5 5 0 000 10h3',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',left:'M4 6h16M4 12h9M4 18h13',center:'M4 6h16M8 12h8M6 18h12',right:'M4 6h16M11 12h9M7 18h13',ul:'M10 6h10M10 12h10M10 18h10M4.5 6h.01M4.5 12h.01M4.5 18h.01',ol:'M11 6h9M11 12h9M11 18h9M4 5l1.5-1v5M4 14.500c2-1.500 3 .5 0 4h3',check:'M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7',quote:'M5 17c3-1 4-3 4-6V7H4v5h5M15 17c3-1 4-3 4-6V7h-5v5h5',table:'M4 5h16v14H4zM4 11h16M12 5v14',rule:'M4 12h16',clear:'M5 5h12M11 5l-2 9M5 20h7M15 15l5 5M20 15l-5 5',find:'M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',copy:'M9 9h11v11H9zM15 9V4H4v11h5',fun:'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11M9.500 14.500a2.500 2.500 0 002.500 2.500',minus:'M6 12h12',plus:'M6 12h12M12 6v12'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 for(const[i,n]of[['menu','menu'],['look','pic'],['prev','up'],['next','down'],['shut','x'],['close','x'],['past-x','x']])$(i).innerHTML=ico(n);
 const mac=/Mac|iPhone|iPad/.test(navigator.platform),K=mac?'⌘':'Ctrl+';
@@ -377,7 +377,7 @@ function pour(moving){
 <path d="${d}" fill="none" stroke="url(#gr${i})" stroke-width="1.3"/></svg>`}
   fresh.push([q,e])}
  if(!bends)return;
- const lens=([q,e])=>{if(q.w*q.h<1.4e6&&q.i<24&&e.isConnected&&e.key==[q.x,q.y,q.w,q.h,q.d].join()){e.bent=performance.now();e.stale=false;bend(q.d,q.w,q.h,q.g,'gel'+q.i)}};
+ const lens=([q,e])=>{if(q.w*q.h<3e6&&q.i<24&&e.isConnected&&e.key==[q.x,q.y,q.w,q.h,q.d].join()){e.bent=performance.now();e.stale=false;bend(q.d,q.w,q.h,q.g,'gel'+q.i)}};
  if(moving)for(const f of fresh)if(f[0].w*f[0].h<9e4&&performance.now()-(f[1].bent||0)>70)lens(f);
  clearTimeout(gelT);if(fresh.length)gelT=setTimeout(()=>fresh.forEach(f=>f[1].stale&&lens(f)),60)}
 function gel(){
@@ -508,6 +508,11 @@ ed.addEventListener('click',e=>{const l=e.target.closest('.check li');if(l&&e.cl
 paper.addEventListener('mousedown',e=>{if(e.target==paper){e.preventDefault();ed.focus();if(e.offsetY>ed.offsetTop+ed.offsetHeight/2){const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd()}}});
 $('name').addEventListener('input',touch);$('name').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();ed.focus()}});
 
+/* full screen */
+function screenIs(){const on=!!document.fullscreenElement,b=$('wide');b.innerHTML=ico(on?'shrink':'grow');b.title=on?'Leave full screen':'Full screen';b.setAttribute('aria-label',b.title)}
+$('wide').hidden=!document.fullscreenEnabled;screenIs();document.addEventListener('fullscreenchange',screenIs);
+$('wide').onclick=async()=>{hide();try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{toast('This browser would not go full screen')}};
+
 /* find */
 let hits=[],at=0;const HL=window.CSS?.highlights;
 function search(stay){hits=[];const q=$('q').value;if(q){const w=document.createTreeWalker(ed,4),map=[];let t='',n,pb;while(n=w.nextNode()){const b=n.parentElement.closest('p,li,h1,h2,h3,blockquote,td,div');if(pb&&b!=pb){t+='\n';map.push(null)}pb=b;for(let i=0;i<n.length;i++)map.push([n,i]);t+=n.data}
@@ -596,7 +601,7 @@ function lens(el,i){const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHei
  f.innerHTML=`<feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="b" in2="m" scale="${72*power()}" xChannelSelector="R" yChannelSelector="G"/>`;
  el.style.backdropFilter=`url(#lens${i}) saturate(1.5)`}
 let lensT;
-const fit=()=>{scroll.style.paddingTop=$('top').offsetHeight+18+'px';scroll.style.scrollPaddingTop=$('top').offsetHeight+24+'px';soon();if(bends){clearTimeout(lensT);lensT=setTimeout(()=>document.querySelectorAll('.lens').forEach(lens),90)}};
+const fit=()=>{$('top').style.right=scroll.offsetWidth-scroll.clientWidth+'px';scroll.style.paddingTop=$('top').offsetHeight+18+'px';paper.style.setProperty('--top',$('top').offsetHeight+18+'px');scroll.style.scrollPaddingTop=$('top').offsetHeight+24+'px';soon();if(bends){clearTimeout(lensT);lensT=setTimeout(()=>document.querySelectorAll('.lens').forEach(lens),90)}};
 const ro=new ResizeObserver(fit);[$('top'),$('count'),paper].forEach(e=>ro.observe(e));
 
 /* backgrounds: drawn, still, and each sets the light or dark glass that reads best on it */
