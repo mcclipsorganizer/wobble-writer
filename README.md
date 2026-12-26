@@ -8,6 +8,10 @@ A quiet writing app with liquid glass toolbars and bouncy buttons.
 - Every Google Fonts family, with search
 - Drawn backgrounds, any color, or your own picture
 - Several documents, saved automatically in your browser
+- Folders and pins for your documents
+- Version history, kept on your device as you write
+- A word count that fills with liquid, with an optional goal
+- A slider for how bendy the glass is
 - Find and replace, word count, and export to a web page, Markdown or plain text
 
 Your documents stay in the browser you write them in. Fonts come from Google
