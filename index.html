@@ -5,7 +5,7 @@
 <title>Wobble writer</title>
 <meta name="claude:search" content="A minimalist writing app and word processor, similar to Google Docs. Write and format documents with any Google Font, headings, colours, lists, checklists, tables and links, search and replace, and keep several documents with autosave. A quiet page under liquid glass toolbars, with bouncy buttons, still typing, and a choice of drawn backgrounds or your own picture.">
 <meta name="description" content="A quiet writing app with liquid glass toolbars, every Google font and calm backgrounds. Free, in your browser.">
-<meta name="wobble-version" content="7">
+<meta name="wobble-version" content="8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23f0367a'/%3E%3Cpath d='M7 11l4.500 11L16 13l4.500 9L25 11' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
@@ -130,7 +130,7 @@ box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1
 #past .ask{display:flex;gap:6px}#past .ask button{flex:1}#past .go{background:var(--pink);color:var(--on)}
 .row .do button{min-width:42px;width:42px;height:42px;padding:0;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 3px 8px rgba(0,0,0,.14)}.row .do svg{width:18px}
 @media(hover:hover){.row .do{opacity:0;transition:opacity .15s}.row:hover .do,.row:focus-within .do,.row .do.on{opacity:1}}
-#count{position:absolute;z-index:2;right:20px;bottom:18px;height:56px;padding:0 24px;border-radius:28px;font-variant-numeric:tabular-nums}
+#count{transform-origin:50% 100%;position:absolute;z-index:2;right:20px;bottom:18px;height:56px;padding:0 24px;border-radius:28px;font-variant-numeric:tabular-nums}
 #count:hover{background:var(--glass)}
 #cup{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;color:var(--pink)}#num{position:relative}
 #count::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.5px 1px var(--rim),inset 1.5px 0 1px -.5px var(--rim),inset 0 -1.5px 2px -.5px var(--rim),inset 0 9px 12px -9px var(--rim),inset 0 0 0 .75px var(--line)}
@@ -442,28 +442,28 @@ function stats(lazy){if(lazy===true){if(!countT)countT=setTimeout(stats,slow);re
 
 /* the word count is a glass of liquid. Each new word drops in, splashes, fizzes and makes the glass bounce: the one thing that moves while typing. */
 const cup=$('cup'),ink=cup.getContext('2d'),COLS=36,H0=new Float32Array(COLS),V0=new Float32Array(COLS);
-let level=0,flow=0,want=0,jig=0,jag=0,drips=[],fizz=[],cupS=0,cupAt=0,dyed='#d6004f',sheen=.32,brimT;
+let level=0,flow=0,want=0,jig=0,jag=0,lean=0,sway=0,drips=[],fizz=[],cupS=0,cupAt=0,dyed='#d6004f',sheen=.32,brimT;
 function dye(){dyed=getComputedStyle(cup).color;const c=dyed.match(/[\d.]+/g)||[];sheen=c[1]>105?.12:.32;if(!cupS)sip()}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',dye);
 function fillTo(f,more,hit){
  f=f>0?.07+.93*Math.min(1,f):0;clearTimeout(brimT);
- if(more>0&&!calm){const k=Math.min(6,more);for(let i=0;i<Math.min(5,k)&&drips.length<12;i++)drips.push({x:.12+Math.random()*.76,y:-4-i*9,v:60,r:3+Math.random()*1.6});jag+=2.2+k*.5;
-  if(hit){jag+=5;for(let i=0;i<22;i++)fizz.push({x:Math.random(),y:1+Math.random()*.5,r:1.2+Math.random()*3,v:.5+Math.random()*.7});brimT=setTimeout(()=>fillTo(tally.n/aimAt(tally.n+(doc.goal?0:1)),0),1100)}}
+ if(more>0&&!calm){const k=Math.min(6,more);for(let i=0;i<Math.min(5,k)&&drips.length<12;i++)drips.push({x:.12+Math.random()*.76,y:-4-i*9,v:60,r:3+Math.random()*1.6});jag=Math.min(7,jag+4+k*.5);sway+=(Math.random()<.5?-1:1)*(1.1+Math.random()*.8);
+  if(hit){jag+=3;for(let i=0;i<22;i++)fizz.push({x:Math.random(),y:1+Math.random()*.5,r:1.2+Math.random()*3,v:.5+Math.random()*.7});brimT=setTimeout(()=>fillTo(tally.n/aimAt(tally.n+(doc.goal?0:1)),0),1100)}}
  want=hit?1.02:f;if(calm){level=want;flow=0;return sip()}
  if(!cupS&&(drips.length||Math.abs(want-level)>.001)){cupAt=performance.now();cupS=requestAnimationFrame(slosh)}}
 function splash(x,p){const c=x*(COLS-1);for(let i=0;i<COLS;i++){const d=(i-c)/2.2;V0[i]-=p*Math.exp(-d*d)}for(let i=0;i<3;i++)fizz.push({x:x+(Math.random()-.5)*.14,y:1,r:1+Math.random()*2.2,v:.45+Math.random()*.6})}
 function slosh(now){
  const dt=1/120,h=cup.clientHeight||56;let left=Math.max(dt,Math.min(.05,(now-cupAt)/1000)),busy=false;cupAt=now;
  for(;left>=dt*.5;left-=dt){
-  flow+=((want-level)*90-flow*9)*dt;level+=flow*dt;jag+=(-jig*520-jag*13)*dt;jig+=jag*dt;
-  for(let i=0;i<COLS;i++)V0[i]+=((H0[Math.max(0,i-1)]+H0[Math.min(COLS-1,i+1)]-2*H0[i])*1100-H0[i]*70-V0[i]*2.6)*dt;
+  flow+=((want-level)*90-flow*9)*dt;level+=flow*dt;jag+=(-jig*300-jag*8.5)*dt;jig+=jag*dt;sway+=(-lean*210-sway*7)*dt;lean+=sway*dt;
+  for(let i=0;i<COLS;i++)V0[i]+=((H0[Math.max(0,i-1)]+H0[Math.min(COLS-1,i+1)]-2*H0[i])*1100-H0[i]*70-V0[i]*2.6-jag*320*(Math.abs(i/(COLS-1)*2-1)*2-1)-sway*520*(i/(COLS-1)*2-1))*dt;
   for(let i=0;i<COLS;i++)H0[i]+=V0[i]*dt;
   drips=drips.filter(d=>{d.v+=900*dt;d.y+=d.v*dt;if(d.y<h*(1-level)+H0[Math.round(d.x*(COLS-1))])return true;splash(d.x,95);return false});
   fizz=fizz.filter(b=>{b.y-=b.v*dt;return b.y>1-level})}
  let e=0;for(let i=0;i<COLS;i++)e=Math.max(e,Math.abs(H0[i]),Math.abs(V0[i])*.08);
- busy=drips.length||fizz.length||e>.12||Math.abs(want-level)>.002||Math.abs(flow)>.004||Math.abs(jig)>.002||Math.abs(jag)>.05;
- if(!busy){H0.fill(0);V0.fill(0);level=want;flow=jig=jag=0}
- $('count').style.transform=busy?`scale(${1+jig*.9},${1-jig*.75})`:'';
+ busy=drips.length||fizz.length||e>.12||Math.abs(want-level)>.002||Math.abs(flow)>.004||Math.abs(jig)>.002||Math.abs(jag)>.05||Math.abs(lean)>.003||Math.abs(sway)>.05;
+ if(!busy){H0.fill(0);V0.fill(0);level=want;flow=jig=jag=lean=sway=0}
+ $('count').style.transform=busy?`skewX(${(lean*60).toFixed(2)}deg) scale(${(1+jig).toFixed(4)},${(1-jig*1.25).toFixed(4)})`:'';
  cupS=busy?requestAnimationFrame(slosh):0;sip()}
 function sip(){
  const w=cup.clientWidth,h=cup.clientHeight,z=Math.min(3,devicePixelRatio||1);if(!w)return;if(cup.width!=Math.round(w*z)||cup.height!=Math.round(h*z)){cup.width=Math.round(w*z);cup.height=Math.round(h*z)}
