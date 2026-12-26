@@ -20,4 +20,11 @@ There is no build step. Serve this folder with any web server to run it locally:
 python3 -m http.server 8791
 ```
 
+## Releasing an update
+
+Raise the number in `<meta name="wobble-version">` in `index.html` with every
+change you push. Open copies look for a higher number every hour, on coming back
+to the page and on reconnecting, then show an Update button. If `fonts.js`
+changes, raise its `?v=` too.
+
 This was made with AI.
