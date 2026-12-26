@@ -5,7 +5,7 @@
 <title>Wobble writer</title>
 <meta name="claude:search" content="A minimalist writing app and word processor, similar to Google Docs. Write and format documents with any Google Font, headings, colours, lists, checklists, tables and links, search and replace, and keep several documents with autosave. A quiet page under liquid glass toolbars, with bouncy buttons, still typing, and a choice of drawn backgrounds or your own picture.">
 <meta name="description" content="A quiet writing app with liquid glass toolbars, every Google font and calm backgrounds. Free, in your browser.">
-<meta name="wobble-version" content="4">
+<meta name="wobble-version" content="5">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23f0367a'/%3E%3Cpath d='M7 11l4.500 11L16 13l4.500 9L25 11' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
@@ -44,6 +44,11 @@ box-shadow:inset 0 1.5px 1px var(--rim),inset 1.5px 0 1px -.5px var(--rim),inset
 #scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 96px}
 #paper{position:relative;max-width:780px;margin:auto;min-height:85vh;background:var(--paper);border-radius:24px;padding:clamp(30px,8vw,84px) clamp(22px,9vw,92px);box-shadow:inset 0 2px 1px var(--rim),0 22px 60px -18px rgba(0,0,0,.18);cursor:text}
 #ed{outline:0;caret-color:var(--pink);min-height:60vh}
+.liquid #ed ::selection,.liquid #ed::selection{background:transparent}
+#gel,#gel svg,#gel i{position:absolute;pointer-events:none}#gel{left:0;top:0;z-index:1}#gel svg{overflow:visible}
+.page [style*="background-color"]{padding:.1em 4px .14em;margin:0 -4px;border-radius:.62em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+background-image:linear-gradient(light-dark(rgba(255,255,255,.72),rgba(255,255,255,.3)),rgba(255,255,255,0) 46%,light-dark(rgba(255,255,255,.34),rgba(255,255,255,.1)));
+box-shadow:inset 0 1px .5px light-dark(#fff,rgba(255,255,255,.6)),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 .75px light-dark(rgba(0,0,0,.13),rgba(255,255,255,.2)),0 2px 5px -1px rgba(0,0,0,.2)}
 .page{font-weight:400;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
 #ed ::selection,#ed::selection{background:color-mix(in srgb,var(--pink) 28%,transparent)}
 .page p,.page ul,.page ol,.page blockquote,.page table{margin:0 0 .95em}
@@ -132,7 +137,7 @@ box-shadow:inset 0 1.5px 1px var(--rim),inset 1.5px 0 1px -.5px var(--rim),inset
 </head>
 <body>
 <div id="sea" aria-hidden="true"></div>
-<main id="scroll"><div id="paper"><div id="ed" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" spellcheck="true"></div></div></main>
+<main id="scroll"><div id="paper"><div id="ed" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" spellcheck="true"></div><div id="gel" aria-hidden="true"></div></div></main>
 <div id="top">
 <div id="bar" class="glass lens"><button id="menu" aria-label="Your documents" title="Your documents"></button><div id="title"><input id="name" aria-label="Document name" maxlength="120" autocomplete="off"><span id="state" role="status">Saved</span></div><div id="tools" role="toolbar" aria-label="Formatting"></div><div id="end"><button id="update" class="wide" title="A new version is ready" hidden>Update</button><button id="look" aria-label="Background" title="Background"></button><button id="export" class="wide">Export</button></div></div>
 <form id="find" class="glass" hidden><input id="q" class="field" placeholder="Find" aria-label="Find" autocomplete="off"><span id="hits" role="status"></span><button type="button" id="prev" aria-label="Previous match"></button><button type="submit" id="next" aria-label="Next match"></button><input id="r" class="field" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" id="rep">Replace</button><button type="button" id="all">All</button><button type="button" id="shut" aria-label="Close find"></button></form>
@@ -251,7 +256,7 @@ const A={
  font:fontPick,
  less:()=>size(-1),more:()=>size(1),check:checklist,quote:()=>block('blockquote'),
  color:b=>dots(b,['var(--ink)',...COL],(c,i)=>{if(i)return X('foreColor',c);X('foreColor','#010203');ed.querySelectorAll('[style*="color"]').forEach(e=>{if(e.style.color=='rgb(1, 2, 3)')e.style.color=''})}),
- mark:b=>dots(b,['transparent',...HI.map(c=>`rgba(${c},.45)`)],c=>X('hiliteColor',c)),
+ mark:b=>dots(b,['transparent',...HI.map(c=>`rgba(${c},.45)`)],(c,i)=>{X('hiliteColor',c);if(!i)ed.querySelectorAll('[style*="background-color"]').forEach(e=>{if(/^(transparent|rgba\(0, 0, 0, 0\))$/.test(e.style.backgroundColor))e.style.backgroundColor=''})}),
  link:b=>linker(b),find:()=>findOpen(),
  table:()=>X('insertHTML','<table><tbody>'+('<tr>'+'<td><br></td>'.repeat(3)+'</tr>').repeat(3)+'</tbody></table><p><br></p>')};
 function size(d){px=Math.max(9,Math.min(120,curSize()+d*(curSize()>=28?4:2)));X('fontSize',7,false);fixSize();$('size').textContent=px}
@@ -263,6 +268,58 @@ function panel(){const p=$('panel'),b=$('t-tools');p.hidden=false;$('tip').hidde
 function fold(){$('panel').hidden=true;$('t-tools').setAttribute('aria-expanded',false);$('t-tools').setAttribute('aria-pressed',false);tip()}
 addEventListener('resize',()=>{hide();fold()});
 
+/* the selection itself is a drop of liquid glass: one shape per run of lines, bending the page at its rim. It follows, it never bounces. */
+let gelF=0,gelT;
+const plainSel=matchMedia('(forced-colors:active)').matches;
+function lines(g){
+ const out=[],root=g.commonAncestorContainer,w=document.createTreeWalker(root,4),p=paper.getBoundingClientRect(),q=document.createRange(),near=new Map(),on=u=>{if(!near.has(u)){const b=u.getBoundingClientRect();near.set(u,b.bottom>-500&&b.top<innerHeight+500)}return near.get(u)};
+ for(let n=root.nodeType==3?root:w.nextNode();n;n=w.nextNode()){
+  const u=n.parentElement.closest('ul,ol,p,h1,h2,h3,blockquote,tr')||ed;if(!on(u)||!g.intersectsNode(n))continue;
+  q.setStart(n,n==g.startContainer?g.startOffset:0);q.setEnd(n,n==g.endContainer?g.endOffset:n.length);
+  if(q.collapsed)continue;
+  for(const r of q.getClientRects())if(r.width>.5)out.push({l:r.left-p.left,r:r.right-p.left,t:r.top-p.top,b:r.bottom-p.top,u});
+  if(out.length>1500)return null;if(root.nodeType==3)break}
+ out.sort((a,b)=>a.t-b.t||a.l-b.l);
+ const L=[];for(const c of out){const a=L[L.length-1];if(a&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>.5*Math.min(a.b-a.t,c.b-c.t)){a.l=Math.min(a.l,c.l);a.r=Math.max(a.r,c.r);a.t=Math.min(a.t,c.t);a.b=Math.max(a.b,c.b)}else L.push({...c})}
+ return L}
+function drops(L){
+ const G=[];for(const c of L){const g=G[G.length-1],a=g?.[g.length-1];if(a&&a.u==c.u&&c.t-a.b<19&&Math.min(a.r,c.r)-Math.max(a.l,c.l)>26)g.push(c);else G.push([c])}
+ for(const g of G){g.forEach(c=>{c.l-=8;c.r+=8});g[0].t-=5;g[g.length-1].b+=5;
+  for(let i=1;i<g.length;i++){const m=(g[i-1].b+g[i].t)/2;g[i-1].b=g[i].t=m}
+  for(let k=0;k<2;k++)for(let i=1;i<g.length;i++){const a=g[i-1],c=g[i];if(Math.abs(a.l-c.l)<18)a.l=c.l=Math.min(a.l,c.l);if(Math.abs(a.r-c.r)<18)a.r=c.r=Math.max(a.r,c.r)}}
+ return G}
+function outline(g,x,y){
+ let P=[];for(const c of g)P.push([c.r-x,c.t-y],[c.r-x,c.b-y]);for(const c of[...g].reverse())P.push([c.l-x,c.b-y],[c.l-x,c.t-y]);
+ P=P.filter((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];return!(a[0]==p[0]&&p[0]==b[0])&&!(a[0]==p[0]&&a[1]==p[1])});
+ let d='';P.forEach((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],da=Math.hypot(a[0]-p[0],a[1]-p[1]),db=Math.hypot(b[0]-p[0],b[1]-p[1]),k=Math.min(14,da/2,db/2),f=(o,e)=>[p[0]+(o[0]-p[0])/e*k,p[1]+(o[1]-p[1])/e*k].map(v=>v.toFixed(1)).join(' ');
+  d+=(i?'L':'M')+f(a,da||1)+'Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+f(b,db||1)});return d+'Z'}
+function bend(d,w,h,el,id){
+ const k=w*h<4e5?1:.5,W=Math.ceil(w*k),H=Math.ceil(h*k),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+ g.filter=`blur(${1.7*k}px)`;g.scale(k,k);g.fill(new Path2D(d));const a=g.getImageData(0,0,W,H).data,im=g.createImageData(W,H),o=im.data,at=(x,y)=>x<0||y<0||x>=W||y>=H?0:a[(y*W+x)*4+3];
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){o[i]=128+(at(x+1,y)-at(x-1,y))*k;o[i+1]=128+(at(x,y+1)-at(x,y-1))*k;o[i+2]=128;o[i+3]=255}
+ g.filter='none';g.putImageData(im,0,0);
+ let f=$(id);if(!f){f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.id=id;$('lenses').append(f)}
+ f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');for(const[n,v]of[['x',0],['y',0],['width',w],['height',h]])f.setAttribute(n,v);
+ f.innerHTML=`<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="19" xChannelSelector="R" yChannelSelector="G"/>`;
+ el.style.backdropFilter=`url(#${id}) saturate(1.5)`}
+let gelKey='';
+function gel(){
+ gelF=0;const box=$('gel'),s=getSelection(),mine=s.rangeCount&&inEd(s.anchorNode)&&inEd(s.focusNode);
+ if(!mine&&!pop.hidden&&box.firstChild)return;
+ const L=!plainSel&&mine&&!s.isCollapsed?lines(s.getRangeAt(0)):null;
+ document.body.classList.toggle('liquid',!!L?.length);
+ if(!L?.length){box.textContent='';gelKey='';clearTimeout(gelT);return}
+ const shapes=drops(L).map((g,i)=>{const x=Math.floor(Math.min(...g.map(c=>c.l))),y=Math.floor(g[0].t),w=Math.ceil(Math.max(...g.map(c=>c.r))-x)+1,h=Math.ceil(g[g.length-1].b-y)+1;return{x,y,w,h,i,d:outline(g,x,y)}}),key=JSON.stringify(shapes);
+ if(key==gelKey)return;gelKey=key;
+ box.innerHTML=shapes.map(({x,y,w,h,i,d})=>`<i style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:path('${d}')"></i><svg style="left:${x}px;top:${y}px" width="${w}" height="${h}">
+<defs><clipPath id="gi${i}"><path d="${d}"/></clipPath><clipPath id="go${i}"><path clip-rule="evenodd" d="M-40-40H${w+40}V${h+40}H-40Z${d}"/></clipPath>
+<linearGradient id="gr${i}" x1="0" y1="0" x2=".35" y2="1"><stop style="stop-color:#fff"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--pink) 55%,#fff)"/><stop offset=".7" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:#fff"/></linearGradient>
+<linearGradient id="gs${i}" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#go${i})"><path d="${d}" transform="translate(0 5)" style="fill:color-mix(in srgb,var(--pink) 60%,#000);opacity:.3;filter:blur(6px)"/></g>
+<g clip-path="url(#gi${i})"><path d="${d}" style="fill:var(--pink);opacity:.085"/><path d="${d}" style="fill:none;stroke:var(--pink);stroke-width:9;opacity:.36;filter:blur(3.5px)"/><rect width="${w}" height="${Math.min(15,h*.45)}" fill="url(#gs${i})" opacity=".55"/><path d="${d}" transform="translate(0 2)" fill="none" stroke="#fff" stroke-width="2.2" opacity=".85"/><path d="${d}" transform="translate(0 -1.500)" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"/></g>
+<path d="${d}" fill="none" stroke="url(#gr${i})" stroke-width="1.3"/></svg>`).join('');
+ if(bends){clearTimeout(gelT);gelT=setTimeout(()=>{const els=box.querySelectorAll('i');for(const q of shapes.slice(0,24))if(q.w*q.h<1.4e6&&els[q.i])bend(q.d,q.w,q.h,els[q.i],'gel'+q.i)},60)}}
+
 /* bubble beside a selection: it only fades in */
 let held=false,tipT;
 function tip(){const t=$('tip'),s=getSelection();if(t.contains(pop.owner))return;
@@ -270,9 +327,9 @@ function tip(){const t=$('tip'),s=getSelection();if(t.contains(pop.owner))return
  const r=s.getRangeAt(0).getBoundingClientRect(),low=$('top').offsetHeight+6;if(r.bottom<low||r.top>innerHeight-20){t.hidden=true;return}
  t.hidden=false;const w=t.offsetWidth,h=t.offsetHeight,touch=matchMedia('(pointer:coarse)').matches;let y=touch?r.bottom+14:r.top-h-9;if(!touch&&y<low)y=r.bottom+9;
  t.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+'px';t.style.top=Math.max(low,Math.min(y,innerHeight-h-12))+'px'}
-const soon=()=>{clearTimeout(tipT);tipT=setTimeout(tip,120)};document.fonts?.addEventListener('loadingdone',soon);
+const soon=()=>{if(!gelF)gelF=requestAnimationFrame(gel);clearTimeout(tipT);tipT=setTimeout(tip,120)};document.fonts?.addEventListener('loadingdone',soon);
 ed.addEventListener('pointerdown',()=>{held=true;$('tip').hidden=true});for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{if(held){held=false;soon()}});
-scroll.addEventListener('scroll',()=>{if(!$('tip').hidden)tip()},{passive:true});
+scroll.addEventListener('scroll',()=>{if(!$('tip').hidden)tip();if(!gelF&&$('gel').firstChild)gelF=requestAnimationFrame(gel)},{passive:true});
 
 /* focus mode: bars fade while typing, back on any mouse move, tap or tab */
 const calmOn=()=>$('calm').setAttribute('aria-checked',!!mem.set.focus);calmOn();
